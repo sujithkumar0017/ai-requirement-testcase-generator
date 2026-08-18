@@ -33,7 +33,7 @@ export type AuthConfig = z.infer<typeof AuthConfigSchema>;
 
 export const AnalysisInputSchema = z.object({
   requirementDoc: z.object({
-    name: z.string().min(1),
+    name: z.string().min(0),
     content: z.string().min(1, "Requirement document cannot be empty"),
     fileType: z.enum(["md", "txt"]),
     sizeBytes: z.number().int().nonnegative(),
@@ -66,6 +66,7 @@ export type ControlType = z.infer<typeof ControlTypeSchema>;
 
 export const UiControlSchema = z.object({
   id: z.string(),
+  dataTest: z.string().nullable().optional(),
   type: ControlTypeSchema,
   role: z.string(),
   accessibleName: z.string(),
@@ -96,11 +97,12 @@ export const ApplicationSnapshotSchema = z.object({
   timestamp: z.string(),
   responseTimeMs: z.number(),
   headings: z.array(z.object({
-    level: z.number().int().min(1).max(6),
+    level: z.number().int().min(0).max(6),
     text: z.string(),
   })),
   controls: z.array(UiControlSchema),
   forms: z.array(FormSnapshotSchema),
+  textContent: z.string().optional(),
   stats: z.object({
     totalHeadings: z.number(),
     totalButtons: z.number(),

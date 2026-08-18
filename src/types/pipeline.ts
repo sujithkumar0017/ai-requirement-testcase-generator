@@ -15,7 +15,9 @@ export interface QaConfig {
   targetAppUrl: string;
 }
 
-export type ScenarioType = "POSITIVE" | "NEGATIVE" | "VALIDATION" | "BOUNDARY" | "EDGE" | "E2E";
+export type ScenarioType = "POSITIVE" | "NEGATIVE" | "VALIDATION" | "BOUNDARY" | "EDGE" | "ALTERNATE_FLOW" | "STATE_TRANSITION" | "NAVIGATION" | "AUTHENTICATION" | "AUTHORIZATION" | "DATA_INTEGRITY" | "ERROR_HANDLING" | "RECOVERY" | "WORKFLOW" | "E2E" | "NON_UI" | "CLARIFICATION";
+
+export type ScenarioMappingStatus = "PLANNED" | "TARGETED" | "DISCOVERED" | "EXERCISED" | "MAPPED" | "PARTIALLY_MAPPED" | "TESTCASE_GENERATED" | "BLOCKED" | "NOT_REACHED" | "NOT_UI_VERIFIABLE" | "NEEDS_CLARIFICATION" | "NOT_APPLICABLE" | "EXPLORATION_LIMIT_REACHED";
 
 export interface TestScenario {
   id: string;
@@ -26,6 +28,18 @@ export interface TestScenario {
   type: ScenarioType;
   requirementIds: string[];
   expectedOutcome: string;
+  // Phase 2 Additions
+  objective?: string;
+  preconditions?: string;
+  testIntent?: string;
+  suggestedData?: string;
+  expectedBusinessOutcome?: string;
+  priority?: "High" | "Medium" | "Low";
+  applicability?: string;
+  mappingStatus?: ScenarioMappingStatus;
+  coverageStatus?: string;
+  gapReason?: string;
+  relatedScenarioIds?: string[];
 }
 
 export type Priority = "High" | "Medium" | "Low";
@@ -82,6 +96,7 @@ export interface ApplicationSnapshot {
     controlsCount?: number;
     hasSubmitButton?: boolean;
   }>;
+  textContent?: string;
   stats?: {
     totalHeadings: number;
     totalButtons: number;

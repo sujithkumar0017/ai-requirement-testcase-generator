@@ -165,16 +165,20 @@ export const ScenariosStep: React.FC<ScenariosStepProps> = ({
             {filteredScenarios.map((scenario) => (
               <div
                 key={scenario.id}
-                className="p-3.5 rounded-lg border border-slate-200 hover:border-indigo-300 bg-white hover:bg-indigo-50/20 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                className="p-3.5 rounded-lg border border-slate-200 hover:border-indigo-300 bg-white hover:bg-indigo-50/20 transition-all flex flex-col sm:flex-row sm:items-start justify-between gap-3 text-xs"
               >
-                <div className="space-y-1 max-w-3xl">
-                  <div className="flex items-center gap-2">
+                <div className="space-y-1.5 max-w-3xl">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <span className="font-bold text-slate-800 text-[13px]">{scenario.title}</span>
                     <span
                       className={`px-2 py-0.5 rounded font-bold text-[10px] uppercase tracking-wider ${
                         scenario.type === "POSITIVE"
                           ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                          : "bg-rose-50 text-rose-700 border border-rose-200"
+                          : scenario.type === "NEGATIVE"
+                          ? "bg-rose-50 text-rose-700 border border-rose-200"
+                          : scenario.type === "VALIDATION"
+                          ? "bg-amber-50 text-amber-700 border border-amber-200"
+                          : "bg-purple-50 text-purple-700 border border-purple-200"
                       }`}
                     >
                       {scenario.type}
@@ -182,11 +186,36 @@ export const ScenariosStep: React.FC<ScenariosStepProps> = ({
                     <span className="px-2 py-0.5 bg-slate-100 text-slate-600 rounded text-[10px] font-medium border border-slate-200">
                       {scenario.module}
                     </span>
+                    {scenario.mappingStatus && (
+                      <span className={`px-2 py-0.5 rounded text-[10px] font-medium border ${
+                         scenario.mappingStatus === 'PLANNED' ? 'bg-blue-50 text-blue-700 border-blue-200' :
+                         'bg-slate-100 text-slate-600 border-slate-200'
+                      }`}>
+                        {scenario.mappingStatus}
+                      </span>
+                    )}
                   </div>
-                  <p className="text-slate-600">{scenario.description}</p>
+                  <p className="text-slate-700">{scenario.description}</p>
+                  
+                  {(scenario.objective || scenario.testIntent) && (
+                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2 mt-2 pt-2 border-t border-slate-100">
+                        {scenario.objective && (
+                          <div className="flex flex-col gap-0.5">
+                            <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Objective</span>
+                            <span className="text-slate-600">{scenario.objective}</span>
+                          </div>
+                        )}
+                        {scenario.suggestedData && (
+                          <div className="flex flex-col gap-0.5">
+                            <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Suggested Data</span>
+                            <span className="text-slate-600 font-mono text-[10px]">{scenario.suggestedData}</span>
+                          </div>
+                        )}
+                     </div>
+                  )}
                 </div>
 
-                <div className="flex items-center gap-2 self-start sm:self-center shrink-0">
+                <div className="flex items-center gap-2 self-start shrink-0">
                   <div className="flex flex-wrap gap-1">
                     {scenario.requirementIds.map((reqId) => (
                       <span

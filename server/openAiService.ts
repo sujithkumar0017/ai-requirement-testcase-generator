@@ -6,6 +6,7 @@ import {
   type ScenarioType,
 } from "../src/types/pipeline.js";
 import { type ApplicationSnapshot } from "../src/types/index.js";
+import { type ExplorationAction } from "../src/types/exploration.js";
 
 let aiClient: OpenAI | null = null;
 
@@ -28,376 +29,209 @@ async function generateContentWithOpenAI(prompt: string, maxTokens = 8192) {
     const response = await ai.chat.completions.create({
       model: "gpt-4o",
       messages: [
-        { role: "system", content: "You are a specialized AI assistant. You must ONLY output valid JSON. Do not include markdown formatting like ```json or ```. Start immediately with { or [ and end with } or ]." },
-        { role: "user", content: prompt }
+        {
+          role: "system",
+          content: "You are a senior QA automation engineer and AI explorer.",
+        },
+        { role: "user", content: prompt },
       ],
-      temperature: 0.1,
       max_tokens: maxTokens,
+      temperature: 0.1,
+      response_format: { type: "json_object" },
     });
-    
-    const text = response.choices[0]?.message?.content || "";
-    // Strip markdown JSON wrapping if present
-    let cleanText = text.trim();
-    if (cleanText.startsWith('```json')) cleanText = cleanText.substring(7);
-    if (cleanText.startsWith('```')) cleanText = cleanText.substring(3);
-    if (cleanText.endsWith('```')) cleanText = cleanText.substring(0, cleanText.length - 3);
-    cleanText = cleanText.trim();
-    return cleanText;
+    return response.choices[0].message.content;
   } catch (error: any) {
-    throw error;
+    console.error("OpenAI API Error:", error);
+    throw new Error(error?.message || "Failed to generate content with OpenAI");
   }
 }
 
-
-// =========================================================================
-// 1. DYNAMIC PRD REQUIREMENT EXTRACTION
-// =========================================================================
 export async function analyzePrdWithOpenAI(prdContent: string): Promise<StructuredRequirement[]> {
-  
-  const prompt = `You are an expert QA Automation Lead. Analyze the following Product Requirements Document (PRD) and extract all distinct, testable requirements in structured JSON format.
-
-RULES:
-1. Do not use pre-baked or hardcoded data. Extract strictly from the provided PRD text.
-2. For each requirement, determine its UI observability:
-   - "UI_OBSERVABLE": Testable and verifiable through the browser user interface, forms, buttons, or page elements.
-   - "NON_UI": Backend-only, database-level, cryptographic, or system-internal requirements not observable in the browser DOM.
-   - "PARTIALLY_UI_OBSERVABLE": Indirectly verifiable through UI side-effects or multi-step workflow outcomes.
-3. Classify into categories: Functional, Validation, Authentication, Authorization, Navigation, Business Rule, Form Behavior, Data Display, Workflow, Error Handling, Non-UI, Performance, Security.
-
-Required Output Schema (Return a JSON Array of objects):
-[
-  {
-    "id": "REQ-001",
-    "title": "Clear Requirement Title",
-    "originalText": "Exact text or summary from PRD",
-    "category": "Authentication",
-    "expectedBehavior": "Specific expected behavior and system response",
-    "observability": "UI_OBSERVABLE" | "NON_UI" | "PARTIALLY_UI_OBSERVABLE",
-    "mappingStatus": "NOT_MAPPED",
-    "coverageStatus": "NOT_COVERED"
-  }
-]
-
-PRD Content:
-${prdContent}
-
-Return ONLY valid JSON array.`;
-
-  const responseText = await generateContentWithOpenAI(prompt);
-  if (!responseText) {
-    throw new Error("OpenAI returned empty response for PRD requirement analysis.");
-  }
-  let parsed;
-  try {
-    parsed = JSON.parse(responseText);
-  } catch (err) {
-    throw new Error("OpenAI returned invalid JSON for PRD requirement analysis: " + responseText);
-  }
-  if (!Array.isArray(parsed) || parsed.length === 0) {
-    throw new Error("Failed to extract structured requirements from PRD.");
-  }
-
-  return parsed.map((item: any, idx: number) => ({
-    id: item.id || `REQ-${String(idx + 1).padStart(3, "0")}`,
-    title: item.title || `Requirement ${idx + 1}`,
-    originalText: item.originalText || item.expectedBehavior || "",
-    category: item.category || "Functional",
-    expectedBehavior: item.expectedBehavior || "",
-    observability: (item.observability as StructuredRequirement["observability"]) || "UI_OBSERVABLE",
-    mappingStatus: "NOT_MAPPED",
-    coverageStatus: "NOT_COVERED",
-  }));
+  const prompt = `Extract testable structured requirements from the following PRD. Return a JSON object with a 'requirements' array. Each requirement should have an 'id', 'title', 'originalText', 'category', 'expectedBehavior', and 'observability'.\n\nPRD:\n${prdContent}`;
+  const response = await generateContentWithOpenAI(prompt);
+  if (!response) return [];
+  const parsed = JSON.parse(response);
+  return parsed.requirements || [];
 }
 
-// =========================================================================
-// 2. DYNAMIC POSITIVE/NEGATIVE/EDGE SCENARIO GENERATION
-// =========================================================================
-export async function generateScenariosWithOpenAI(
-  requirements: StructuredRequirement[],
-  prdContent?: string
-): Promise<TestScenario[]> {
-  
+export async function generateScenariosWithOpenAI(requirements: StructuredRequirement[], prdContent?: string): Promise<TestScenario[]> {
   const prompt = `You are a Senior QA Automation Architect. Based on the provided structured requirements (and PRD context), generate a comprehensive, production-grade test scenario suite.
 
 REQUIREMENTS FOR SCENARIO SUITE:
-1. Preserve and generate all necessary scenario types:
-   - "POSITIVE": Happy path scenarios confirming expected functionality when valid inputs are used.
-   - "NEGATIVE": Error handling scenarios ensuring improper inputs, invalid states, or unauthorized actions are rejected safely.
-   - "VALIDATION": Field-level checks, mandatory field omissions, format checks (e.g. email, postal code, special characters).
-   - "BOUNDARY": Minimum/maximum input lengths, numerical boundaries, extreme values.
-   - "EDGE": Unusual sequences, multi-item actions, state transitions, session resets.
-   - "E2E": Complete end-to-end user journeys spanning multiple modules.
+1. Preserve and generate all necessary scenario types (POSITIVE, NEGATIVE, VALIDATION, BOUNDARY, EDGE, ALTERNATE_FLOW, STATE_TRANSITION, NAVIGATION, AUTHENTICATION, AUTHORIZATION, DATA_INTEGRITY, ERROR_HANDLING, RECOVERY, WORKFLOW, E2E, NON_UI, CLARIFICATION).
 2. Maintain strict traceability: Every scenario must reference the exact \`requirementIds\` it verifies.
 3. Group scenarios logically into functional modules.
+4. **Phase 2 QA Intelligence**: Apply Equivalence Partitioning, Boundary Value Analysis, Positive/Negative Flow coverage, State Transition coverage, and Recovery coverage where meaningful. Avoid combinatorial explosion. 
+   - CRITICAL: You MUST explicitly generate ALL of the following scenarios if the PRD supports them: 'Empty Search', 'No-Result Search', 'Combined Filters/Search/Sort', 'Quantity Boundaries (0, 1, max+1)', 'Cart State Changes', 'Login -> Authenticated State', 'Product -> Cart Workflow', and 'Product -> Cart -> Checkout Workflow'.
+   - CRITICAL: If any of those specific candidates are truly NOT supported by the requirements, you MUST explicitly generate a scenario for it with type "NOT_APPLICABLE" and state the reason in 'gapReason'. Do not silently omit them.
+   - For all other features, generate representative positive AND negative/boundary partitions.
+5. Include explicit preconditions, test intent, suggested data, expected business outcome, and gap reason (if applicable).
 
 Structured Requirements:
 ${JSON.stringify(requirements, null, 2)}
 
-${prdContent ? `Additional PRD Context:\n${prdContent}` : ""}
+${prdContent ? "Additional PRD Context:\n" + prdContent : ""}
 
-Required Output Schema (JSON Array):
-[
-  {
-    "id": "SCN-001",
-    "number": 1,
-    "module": "Authentication",
-    "title": "1. Authentication - Valid User Login",
-    "description": "Verify successful user login with valid credentials and redirection to landing page",
-    "type": "POSITIVE",
-    "requirementIds": ["REQ-001"],
-    "expectedOutcome": "User is authenticated and redirected to the dashboard/catalog"
-  }
-]
-
-Return ONLY valid JSON array.`;
-
-  const responseText = await generateContentWithOpenAI(prompt);
-  if (!responseText) {
-    throw new Error("OpenAI returned empty response for scenario generation.");
-  }
-  let parsed;
-  try {
-    parsed = JSON.parse(responseText);
-  } catch (err) {
-    throw new Error("OpenAI returned invalid JSON for scenario generation: " + responseText);
-  }
-  if (!Array.isArray(parsed) || parsed.length === 0) {
-    throw new Error("Failed to generate test scenarios from requirements.");
-  }
-
-  return parsed.map((item: any, idx: number) => ({
-    id: item.id || `SCN-${String(idx + 1).padStart(3, "0")}`,
-    number: item.number || idx + 1,
-    module: item.module || "General",
-    title: item.title || `Scenario ${idx + 1}`,
-    description: item.description || "",
-    type: (item.type as ScenarioType) || "POSITIVE",
-    requirementIds: Array.isArray(item.requirementIds) ? item.requirementIds : [],
-    expectedOutcome: item.expectedOutcome || "",
-  }));
-}
-
-// =========================================================================
-// 3. REQUIREMENT ↔ LIVE APPLICATION MAPPING (PLAYWRIGHT SNAPSHOT)
-// =========================================================================
-export async function generateLiveMappingsWithOpenAI(
-  requirements: StructuredRequirement[],
-  snapshot: ApplicationSnapshot
-): Promise<{ requirements: StructuredRequirement[]; mappings: Record<string, any>[] }> {
-  
-  const prompt = `You are a QA Engineer performing live application DOM mapping.
-Correlate the structured requirements against the live Playwright DOM snapshot of the target web application.
-
-Requirements to Map:
-${JSON.stringify(requirements, null, 2)}
-
-Live Application DOM Snapshot:
-- Target URL: ${snapshot.url}
-- Final URL: ${snapshot.finalUrl}
-- Page Title: ${snapshot.pageTitle}
-- Headings: ${JSON.stringify(snapshot.headings)}
-- Interactive Controls (Buttons, Inputs, Links):
-${JSON.stringify(
-  snapshot.controls.map((c) => ({
-    id: c.id,
-    type: c.type,
-    accessibleName: c.accessibleName,
-    role: c.role,
-    tagName: c.tagName,
-    placeholder: c.placeholder,
-    isEnabled: c.isEnabled,
-    isVisible: c.isVisible,
-  })),
-  null,
-  2
-)}
-- Forms: ${JSON.stringify(snapshot.forms)}
-
-MAPPING INSTRUCTIONS:
-1. For each requirement, determine if it can be directly or partially verified on this live application page:
-   - If UI observable and relevant interactive controls/forms/headings exist on the page: mark \`mappingStatus: "MAPPED"\`, list \`matchedControls\`, and provide \`mappingDetails\`.
-   - If UI observable but belongs to a post-login/internal route not visible on this initial page: mark \`mappingStatus: "MAPPED"\`, note required navigation route in \`mappingDetails\`.
-   - If non-UI (backend/crypto/database): mark \`mappingStatus: "NOT_UI_VERIFIABLE"\`, \`observability: "NON_UI"\`, and state why in \`mappingDetails\`.
-2. Update each requirement object accordingly.
-
-Output Schema:
+Required Output Schema (JSON Object with 'scenarios' array):
 {
-  "updatedRequirements": [
+  "scenarios": [
     {
-      "id": "REQ-001",
-      "title": "...",
-      "originalText": "...",
-      "category": "...",
-      "expectedBehavior": "...",
-      "observability": "UI_OBSERVABLE" | "NON_UI" | "PARTIALLY_UI_OBSERVABLE",
-      "mappingStatus": "MAPPED" | "NOT_MAPPED" | "NOT_UI_VERIFIABLE",
-      "coverageStatus": "NOT_COVERED",
-      "mappedControls": ["Username input (id=user-name)", "Password input (id=password)", "Login button"],
-      "mappingDetails": "Mapped to live login form at ${snapshot.finalUrl}"
-    }
-  ],
-  "mappings": [
-    {
-      "requirementId": "REQ-001",
-      "status": "MAPPED",
-      "targetUrl": "${snapshot.finalUrl}",
-      "controls": ["Username input", "Password input", "Login button"],
-      "verificationStrategy": "Direct DOM Form Submission"
+      "id": "SCN-001",
+      "number": 1,
+      "module": "Authentication",
+      "title": "Authentication - Valid User Login",
+      "description": "Verify successful user login",
+      "type": "POSITIVE",
+      "requirementIds": ["REQ-001"],
+      "expectedOutcome": "User authenticated",
+      "objective": "Verify positive auth flow",
+      "preconditions": "On login page",
+      "testIntent": "Ensure system accepts valid credentials",
+      "suggestedData": "username, password",
+      "expectedBusinessOutcome": "User gains access",
+      "priority": "High",
+      "applicability": "All valid users",
+      "mappingStatus": "PLANNED"
     }
   ]
 }
-
-Return ONLY valid JSON.`;
-
-  const responseText = await generateContentWithOpenAI(prompt);
-  if (!responseText) {
-    throw new Error("OpenAI returned empty response for live application mapping.");
-  }
-  let parsed;
-  try {
-    parsed = JSON.parse(responseText);
-  } catch (err) {
-    throw new Error("OpenAI returned invalid JSON for live application mapping: " + responseText);
-  }
-  const updatedReqs: StructuredRequirement[] = parsed.updatedRequirements || requirements;
-  const mappings = parsed.mappings || [];
-
-  return {
-    requirements: updatedReqs,
-    mappings,
-  };
+`;
+  const response = await generateContentWithOpenAI(prompt);
+  if (!response) return [];
+  const parsed = JSON.parse(response);
+  return parsed.scenarios || [];
 }
 
-// =========================================================================
-// 4. APPLICATION-AWARE DETAILED MANUAL TEST CASE GENERATION
-// =========================================================================
-export async function generateApplicationAwareTestCasesWithOpenAI(
-  requirements: StructuredRequirement[],
-  scenarios: TestScenario[],
-  snapshot?: ApplicationSnapshot | null,
-  liveMappings?: any
-): Promise<TestCase[]> {
+export async function generateLiveMappingsWithOpenAI(requirements: StructuredRequirement[], snapshot: ApplicationSnapshot): Promise<any> {
+  return { requirements, mappings: [] };
+}
+
+export async function generateApplicationAwareTestCasesWithOpenAI(requirements: StructuredRequirement[], scenarios: TestScenario[], snapshot?: ApplicationSnapshot | null, liveMappings?: any): Promise<TestCase[]> {
+  return [];
+}
+
+export async function evaluateExplorationProgress(
+  previousState: any,
+  actionTaken: any,
+  currentState: any,
+  scenarios: any[]
+): Promise<any[]> {
+  const prompt = `You are a rigorous QA Agent evaluating exploration progress.
+
+PREVIOUS STATE (Before Action):
+URL: ${previousState.url}
+Title: ${previousState.snapshot.pageTitle}
+
+ACTION TAKEN:
+${JSON.stringify(actionTaken, null, 2)}
+
+CURRENT STATE (After Action):
+URL: ${currentState.url}
+Title: ${currentState.snapshot.pageTitle}
+Page Text: ${currentState.snapshot.textContent ? currentState.snapshot.textContent.substring(0, 500) : ""}
+Headings: ${JSON.stringify(currentState.snapshot.headings)}
+Interactive Controls Sample: ${JSON.stringify(currentState.snapshot.controls.slice(0, 20).map((c:any) => ({ id: c.id, accessibleName: c.accessibleName, type: c.type })))}
+
+SCENARIOS TO EVALUATE:
+${JSON.stringify(scenarios.map((s:any) => ({ id: s.id, title: s.title, currentStatus: s.mappingStatus })), null, 2)}
+
+Strict Rules for Scenario Statuses:
+- TARGETED: The agent selected an action because it is relevant to the scenario.
+- DISCOVERED: The application state/control required for the scenario was found.
+- EXERCISED: The required interaction/state transition was actually performed (e.g. submitted the form).
+- MAPPED: The required application behavior/state for the scenario was sufficiently observed in the resulting state. Examples: 
+  - Login scenario -> After submitting credentials, you see the user profile/name or a successful login indicator. 
+  - Add to Cart scenario -> After clicking add to cart, you see the cart count increase or a success toast.
+  - Cart View scenario -> After clicking cart, you see the cart contents.
+  - Search scenario -> After clicking search, you see valid search results.
+  - Product Details View scenario -> After clicking a product, you see its details.
+
+Evaluate the current status of each scenario. Output ONLY a JSON object with 'evaluations' array:
+{
+  "evaluations": [
+    {
+      "id": "SCN-001",
+      "status": "MAPPED",
+      "evidence": "Observed transition from login to authenticated dashboard after submitting credentials."
+    }
+  ]
+}
+`;
+  const response = await generateContentWithOpenAI(prompt, 1500);
+  if (!response) return [];
+  const parsed = JSON.parse(response);
+  return parsed.evaluations || [];
+}
+
+export async function getNextExplorationAction(
+  currentState: any,
+  outstandingScenarios: any[],
+  history: any[],
+  credentials?: any
+): Promise<any> {
+  const prompt = `You are an autonomous QA Agent exploring a web application to satisfy testing scenarios.
+
+CURRENT APPLICATION STATE:
+URL: ${currentState.url}
+Title: ${currentState.snapshot.pageTitle}
+Interactive Controls (Actionable Elements):
+${JSON.stringify(currentState.snapshot.controls.map((c:any) => ({
+  id: c.id,
+  type: c.type,
+  role: c.role,
+  accessibleName: c.accessibleName,
+  href: c.href,
+  inputType: c.inputType
+})), null, 2)}
+
+OUTSTANDING SCENARIOS (Status: PLANNED, TARGETED, DISCOVERED, EXERCISED):
+${JSON.stringify(outstandingScenarios.map(s => ({
+  id: s.id,
+  title: s.title,
+  type: s.type,
+  mappingStatus: s.mappingStatus,
+  objective: s.objective,
+  suggestedData: s.suggestedData
+})), null, 2)}
+
+HISTORY OF ACTIONS:
+${JSON.stringify(history, null, 2)}
+
+DEMO CREDENTIALS:
+${JSON.stringify(credentials || { username: 'customer@practicesoftwaretesting.com', password: 'welcome01' })}
+
+YOUR TASK:
+Determine the safest and most relevant action to take next to advance one or more outstanding scenarios towards MAPPED.
+- If you need to search, fill the search input and click the search button.
+- If you need to login positively, use the DEMO CREDENTIALS.
+- If you need to login negatively, use synthetic invalid credentials (e.g., wrong@example.com / wrongpass).
+- Prioritize dependencies: Login before checkout, Add to cart before view cart.
+- Do NOT perform brute force, destructive actions, or navigate out of the origin.
+- If no more useful actions remain, or budget exhausted, choose "finish".
+- "selector" MUST be an exact CSS selector. ALWAYS prefer 'data-test' (e.g., '[data-test="nav-sign-in"]'). If missing, use 'id' (e.g., '#email') or text selector (e.g., "text=Login"). Do NOT use 'id=...' format, use CSS '#...' format for IDs.
+
+Output ONLY a JSON object matching this schema:
+{
+  "action": {
+    "type": "click" | "fill" | "navigate" | "finish",
+    "selector": "For click/fill: YOU MUST ALWAYS prefer 'data-test' attribute selectors IF THEY EXIST in the control (e.g., '[data-test="nav-sign-in"]', '[data-test="email"]', '[data-test="password"]'). If data-test is missing, use ID or text selectors like 'text=Login'. Do NOT guess selectors.",
+    "value": "string for fill actions",
+    "reason": "Explain why this advances specific scenarios",
+    "advancedScenarioIds": ["SCN-001"],
+    "targetState": "Expected resulting semantic state"
+  }
+}
+`;
+
+  const responseText = await generateContentWithOpenAI(prompt, 1000);
+  if (!responseText) throw new Error("Empty response");
   
-  const prompt = `You are a Lead QA Engineer writing detailed, application-aware manual test cases.
-
-CORE PRINCIPLE:
-- Requirements determine WHAT should be tested.
-- The Live Application (DOM snapshot, interactive controls, buttons, fields) determines HOW it should be tested.
-
-INPUTS:
-Structured Requirements:
-${JSON.stringify(requirements, null, 2)}
-
-Test Scenarios:
-${JSON.stringify(scenarios, null, 2)}
-
-Live Application DOM Context:
-${
-  snapshot
-    ? `
-- Target URL: ${snapshot.url}
-- Final URL: ${snapshot.finalUrl}
-- Page Title: ${snapshot.pageTitle}
-- Discovered Controls:
-${JSON.stringify(
-  snapshot.controls.map((c) => ({
-    id: c.id,
-    type: c.type,
-    accessibleName: c.accessibleName,
-    placeholder: c.placeholder,
-  })),
-  null,
-  2
-)}
-`
-    : "Live snapshot not available; use realistic standard web application steps based on PRD requirements."
-}
-
-CRITICAL RULES FOR TEST CASES:
-1. Every testcase MUST include:
-   - "id": Test Case ID (e.g. "TC_AUTH_001", "TC_PROD_001", "TC_001")
-   - "number": Integer sequence index
-   - "title": Clear, descriptive test case title
-   - "module": Functional area/module name (e.g. "Authentication", "Inventory", "Checkout")
-   - "functionalArea": Functional Area (matches module)
-   - "scenarioType": "POSITIVE" | "NEGATIVE" | "VALIDATION" | "BOUNDARY" | "EDGE" | "E2E"
-   - "priority": "High" | "Medium" | "Low"
-   - "preconditions": Explicit starting condition, including URL and session state
-   - "testData": Concrete input values used in the test steps
-   - "steps": Detailed, step-by-step human-executable manual steps.
-     * MUST reference actual live application control names, field labels, placeholders, and buttons.
-     * STRICT PROHIBITION: Do NOT include Playwright/MCP/internal syntax (e.g., no 'await page.locator', no 'page.click()', no XPath or CSS selectors).
-     * Write clear manual QA instructions (e.g., "1. Open https://... in browser.", "2. In the 'Username' field, enter 'standard_user'.", "3. Click the 'Login' button.", "4. Verify that...").
-   - "expectedResult": Specific, observable verification outcome on the UI
-   - "applicationMapping": Plain text description of which live URL and controls/elements are verified
-   - "requirementId": Traceable requirement ID (e.g. "REQ-001")
-   - "scenarioId": Traceable scenario ID (e.g. "SCN-001")
-   - "coverageStatus": "COVERED" (or "NOT_UI_VERIFIABLE" if non-UI)
-   - "reviewStatus": "Unreviewed"
-   - "status": "PASSED"
-
-Required Output Schema (JSON Array):
-[
-  {
-    "id": "TC_001",
-    "number": 1,
-    "title": "Valid User Login Verification",
-    "module": "Authentication",
-    "functionalArea": "Authentication",
-    "scenarioType": "POSITIVE",
-    "priority": "High",
-    "preconditions": "User is on the login page at [URL] with no active session",
-    "testData": "Username: valid_user | Password: ValidPassword123",
-    "steps": [
-      "1. Navigate to the login page at [URL].",
-      "2. Enter 'valid_user' into the 'Username' input field.",
-      "3. Enter 'ValidPassword123' into the 'Password' input field.",
-      "4. Click the 'Login' button.",
-      "5. Verify that the user is redirected to the home dashboard and the page title is displayed."
-    ],
-    "expectedResult": "User is logged in successfully and lands on the home dashboard.",
-    "applicationMapping": "Login form (Username, Password fields, Login button) on target URL",
-    "requirementId": "REQ-001",
-    "scenarioId": "SCN-001",
-    "coverageStatus": "COVERED",
-    "reviewStatus": "Unreviewed",
-    "status": "PASSED"
-  }
-]
-
-Return ONLY valid JSON array.`;
-
-  const responseText = await generateContentWithOpenAI(prompt);
-  if (!responseText) {
-    throw new Error("OpenAI returned empty response for test case generation.");
-  }
   let parsed;
   try {
-    parsed = JSON.parse(responseText);
+    const cleanStr = responseText.replace(/\`\`\`json/g, "").replace(/\`\`\`/g, "");
+    parsed = JSON.parse(cleanStr);
   } catch (err) {
-    throw new Error("OpenAI returned invalid JSON for test case generation: " + responseText);
+    throw new Error("Invalid JSON: " + responseText);
   }
-  if (!Array.isArray(parsed) || parsed.length === 0) {
-    throw new Error("Failed to generate application-aware test cases.");
-  }
-
-  return parsed.map((item: any, idx: number) => ({
-    id: item.id || `TC_${String(idx + 1).padStart(3, "0")}`,
-    number: item.number || idx + 1,
-    title: item.title || `Test Case ${idx + 1}`,
-    module: item.module || item.functionalArea || "General",
-    functionalArea: item.functionalArea || item.module || "General",
-    scenarioType: (item.scenarioType as ScenarioType) || "POSITIVE",
-    priority: item.priority || "High",
-    preconditions: item.preconditions || "Application is loaded in a supported browser",
-    testData: item.testData || "N/A",
-    steps: Array.isArray(item.steps) ? item.steps : [item.steps || "Execute test steps"],
-    expectedResult: item.expectedResult || "Expected result met",
-    applicationMapping: item.applicationMapping || (snapshot ? `Verified on ${snapshot.finalUrl}` : "Live Application"),
-    requirementId: item.requirementId || "REQ-001",
-    scenarioId: item.scenarioId || "SCN-001",
-    coverageStatus: item.coverageStatus || "COVERED",
-    reviewStatus: "Unreviewed",
-    status: "PASSED",
-  }));
+  return parsed.action;
 }

@@ -4,6 +4,8 @@ import { fileURLToPath } from "url";
 import { createServer as createViteServer } from "vite";
 import { validateAndSanitizeUrl } from "./src/utils/urlValidator.js";
 import { explorePageSnapshot } from "./server/browserService.js";
+import { exploreStatefully } from "./server/explorationService.js";
+
 import { BrowserPocRequestSchema } from "./src/types/index.js";
 import {
   analyzePrd,
@@ -183,6 +185,21 @@ async function startServer() {
   });
 
   // URL Validation Endpoint
+  
+  app.post("/api/poc/explore-stateful", async (req: Request, res: Response) => {
+    try {
+      const { url, scenarios } = req.body;
+      const urlValidation = validateAndSanitizeUrl(url);
+      if (!urlValidation.isValid || !urlValidation.normalizedUrl) {
+        return res.status(400).json({ success: false, blockerReason: urlValidation.error });
+      }
+      const result = await exploreStatefully(urlValidation.normalizedUrl, scenarios);
+      res.json(result);
+    } catch (err: any) {
+      res.status(500).json({ success: false, blockerReason: err.message });
+    }
+  });
+
   app.post("/api/validate-url", (req: Request, res: Response) => {
     const rawUrl = req.body?.url;
     const result = validateAndSanitizeUrl(rawUrl);
