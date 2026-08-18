@@ -1,0 +1,6 @@
+{
+  "name": "QA AI Agent - PRD to QA Automation",
+  "description": "Enterprise QA AI Agent that ingests PRDs, synthesizes positive/negative test scenarios, creates detailed test cases, generates Playwright Page Object Model (POM) code, executes tests on Sauce Labs / Chromium, and manages Jira defects.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
