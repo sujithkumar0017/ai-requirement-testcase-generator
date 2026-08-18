@@ -27,7 +27,7 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="flex items-center space-x-4">
           <div className="flex items-center space-x-1.5 text-emerald-400 text-xs">
             <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-            <span>AI Model: Gemini 3.7 Flash</span>
+            <span>AI Model: OpenAI GPT-4o</span>
           </div>
           <div className="text-slate-400 hidden sm:inline-block">
             Playwright Engine: <span className="text-slate-200">Chromium v1.50</span>
@@ -43,7 +43,7 @@ export const Header: React.FC<HeaderProps> = ({
             <Sparkles className="w-5 h-5 text-indigo-400" />
           </h1>
           <p className="text-sm text-slate-300 max-w-3xl leading-relaxed">
-            Generate scenarios, create test cases, build Playwright Page Object Model (POM) scripts, execute them on Sauce Labs / live browser, and raise Jira defects automatically.
+            Parse PRDs, generate scenarios, explore the live application DOM, and synthesize traceable application-aware manual test cases automatically.
           </p>
         </div>
 

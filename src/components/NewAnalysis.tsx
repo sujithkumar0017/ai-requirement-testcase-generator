@@ -121,7 +121,7 @@ export const NewAnalysis: React.FC<NewAnalysisProps> = ({ onSwitchToPoc }) => {
     }
 
     setStartAnalysisFeedback(
-      "Foundation parameters verified! Live browser feasibility check (POC) has been executed and verified in the backend. Gemini analysis pipeline modules will connect sequentially in the next phase."
+      "Foundation parameters verified! Live browser feasibility check (POC) has been executed and verified in the backend. OpenAI analysis pipeline modules will connect sequentially in the next phase."
     );
   };
 

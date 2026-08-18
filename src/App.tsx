@@ -8,7 +8,7 @@ import { TestCasesStep } from "./components/TestCasesStep.js";
 import { RequirementTraceabilityMatrix } from "./components/RequirementTraceabilityMatrix.js";
 import { ActivityLog } from "./components/ActivityLog.js";
 
-import { SAUCE_DEMO_PRD } from "./data/sauceDemoPrd.js";
+import { DEMO_PRD } from "./data/demoPrd.js";
 import {
   type QaConfig,
   type StructuredRequirement,
@@ -22,18 +22,12 @@ import {
 export default function App() {
   // Configuration State
   const [config, setConfig] = useState<QaConfig>({
-    sauceUsername: "oauth-standard-user",
-    sauceAccessKey: "9482-af21-482a-bc91",
-    jiraProjectUrl: "https://your-company.atlassian.net/jira/software/pro",
-    jiraApiToken: "ATATT3xFfGF0d...",
-    jiraEmail: "qa-lead@company.com",
-    reportEmail: "qa-team@company.com",
-    targetAppUrl: "https://www.saucedemo.com",
+    targetAppUrl: "https://demoqa.com/text-box",
   });
 
   // PRD State
-  const [prdName, setPrdName] = useState("Product Requirements Document of SauceDemo");
-  const [prdContent, setPrdContent] = useState(SAUCE_DEMO_PRD);
+  const [prdName, setPrdName] = useState("Product Requirements Document");
+  const [prdContent, setPrdContent] = useState(DEMO_PRD);
 
   // Live Application Exploration State (Playwright)
   const [snapshot, setSnapshot] = useState<ApplicationSnapshot | null>(null);
@@ -41,7 +35,7 @@ export default function App() {
   const [pocStatus, setPocStatus] = useState<"idle" | "pass" | "fail">("idle");
   const [pocReason, setPocReason] = useState<string>("");
 
-  // Pipeline Data State (Real Gemini & Playwright)
+  // Pipeline Data State (Real OpenAI & Playwright)
   const [requirements, setRequirements] = useState<StructuredRequirement[]>([]);
   const [scenarios, setScenarios] = useState<TestScenario[]>([]);
   const [testCases, setTestCases] = useState<TestCase[]>([]);
@@ -77,7 +71,7 @@ export default function App() {
       // ignore
     }
 
-    addLog("QA AI Agent initialized with Gemini 3.7 Flash & Playwright headless Chromium engine.", "system");
+    addLog("QA AI Agent initialized with OpenAI GPT-4o & Playwright headless Chromium engine.", "system");
     addLog("Ready to explore live application and synthesize application-aware test coverage.", "info");
   }, []);
 
@@ -121,11 +115,11 @@ export default function App() {
   };
 
   // -------------------------------------------------------------
-  // Step 1: PRD Analysis & Structured Requirements (Gemini)
+  // Step 1: PRD Analysis & Structured Requirements (OpenAI)
   // -------------------------------------------------------------
   const handleExtractRequirements = async () => {
     setIsAnalyzingReqs(true);
-    addLog("Analyzing PRD and extracting structured requirements with Gemini 3.7 Flash...", "pipeline");
+    addLog("Analyzing PRD and extracting structured requirements with OpenAI GPT-4o...", "pipeline");
     try {
       const res = await fetch("/api/generate/requirements", {
         method: "POST",
@@ -165,7 +159,7 @@ export default function App() {
   };
 
   // -------------------------------------------------------------
-  // Step 2: Dynamic Scenarios (Gemini)
+  // Step 2: Dynamic Scenarios (OpenAI)
   // -------------------------------------------------------------
   const handleGenerateScenarios = async () => {
     if (requirements.length === 0) {
@@ -173,7 +167,7 @@ export default function App() {
       return;
     }
     setIsGeneratingScenarios(true);
-    addLog("Synthesizing positive, negative, validation, boundary, edge, and E2E scenarios with Gemini...", "pipeline");
+    addLog("Synthesizing positive, negative, validation, boundary, edge, and E2E scenarios with OpenAI...", "pipeline");
     try {
       const res = await fetch("/api/generate/scenarios", {
         method: "POST",
@@ -200,7 +194,7 @@ export default function App() {
   };
 
   // -------------------------------------------------------------
-  // Step 3: Application-Aware Detailed Manual Test Cases (Gemini)
+  // Step 3: Application-Aware Detailed Manual Test Cases (OpenAI)
   // -------------------------------------------------------------
   const handleGenerateTestCases = async () => {
     if (requirements.length === 0 || scenarios.length === 0) {
@@ -276,9 +270,9 @@ export default function App() {
         addLog(`Notice: Playwright exploration skipped/failed: ${err.message}`, "info");
       }
 
-      // Step 1: PRD Analysis (Gemini)
+      // Step 1: PRD Analysis (OpenAI)
       setActiveStep(2);
-      addLog("[Stage 2/4] Analyzing PRD & Extracting Structured Requirements with Gemini...", "pipeline");
+      addLog("[Stage 2/4] Analyzing PRD & Extracting Structured Requirements with OpenAI...", "pipeline");
       const reqRes = await fetch("/api/generate/requirements", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -306,9 +300,9 @@ export default function App() {
         }
       }
 
-      // Step 2: Dynamic Positive/Negative/Validation/Boundary/Edge/E2E Scenarios (Gemini)
+      // Step 2: Dynamic Positive/Negative/Validation/Boundary/Edge/E2E Scenarios (OpenAI)
       setActiveStep(3);
-      addLog("[Stage 3/4] Synthesizing Dynamic Test Scenarios (Positive & Negative) with Gemini...", "pipeline");
+      addLog("[Stage 3/4] Synthesizing Dynamic Test Scenarios (Positive & Negative) with OpenAI...", "pipeline");
       const scnRes = await fetch("/api/generate/scenarios", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -321,9 +315,9 @@ export default function App() {
       const currentScenarios: TestScenario[] = scnData.scenarios;
       setScenarios(currentScenarios);
 
-      // Step 3: Application-Aware Detailed Manual Test Cases (Gemini)
+      // Step 3: Application-Aware Detailed Manual Test Cases (OpenAI)
       setActiveStep(4);
-      addLog("[Stage 4/4] Synthesizing Application-Aware Detailed Manual Test Cases with Gemini...", "pipeline");
+      addLog("[Stage 4/4] Synthesizing Application-Aware Detailed Manual Test Cases with OpenAI...", "pipeline");
       const tcRes = await fetch("/api/generate/testcases", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -379,7 +373,7 @@ export default function App() {
           onExploreApp={handleRunLiveFeasibility}
         />
 
-        {/* Step 1: PRD Upload & Analysis (Gemini) */}
+        {/* Step 1: PRD Upload & Analysis (OpenAI) */}
         <PrdUploadStep
           currentPrdName={prdName}
           currentPrdContent={prdContent}
@@ -393,14 +387,14 @@ export default function App() {
           isAnalyzing={isAnalyzingReqs}
         />
 
-        {/* Step 2: Test Scenario Generation (Gemini) */}
+        {/* Step 2: Test Scenario Generation (OpenAI) */}
         <ScenariosStep
           scenarios={scenarios}
           onGenerateScenarios={handleGenerateScenarios}
           isGenerating={isGeneratingScenarios}
         />
 
-        {/* Step 3: Application-Aware Test Case Generation (Gemini + Live Snapshot) */}
+        {/* Step 3: Application-Aware Test Case Generation (OpenAI + Live Snapshot) */}
         <TestCasesStep
           testCases={testCases}
           onGenerateTestCases={handleGenerateTestCases}
@@ -426,7 +420,7 @@ export default function App() {
             <strong>QA AI Agent</strong> · PRD to Live Application-Aware QA Automation
           </div>
           <div className="flex items-center space-x-3">
-            <span>Gemini 3.7 Flash</span>
+            <span>OpenAI GPT-4o</span>
             <span>•</span>
             <span>Playwright Live Exploration</span>
             <span>•</span>

@@ -207,7 +207,7 @@ export const TestCasesStep: React.FC<TestCasesStepProps> = ({
             {isGenerating ? (
               <>
                 <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                <span>Generating Test Cases with Gemini...</span>
+                <span>Generating Test Cases with OpenAI...</span>
               </>
             ) : (
               <>

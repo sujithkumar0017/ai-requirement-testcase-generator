@@ -35,7 +35,7 @@ async function startServer() {
     });
   });
 
-  // Step 1: PRD Analysis & Structured Requirements Extraction (Gemini)
+  // Step 1: PRD Analysis & Structured Requirements Extraction (OpenAI)
   app.post("/api/generate/requirements", async (req: Request, res: Response) => {
     try {
       const { prdContent } = req.body;
@@ -47,11 +47,11 @@ async function startServer() {
       res.json({ success: true, requirements });
     } catch (err: any) {
       console.error("Error in /api/generate/requirements:", err);
-      res.status(500).json({ success: false, error: err.message || "Failed to analyze PRD with Gemini" });
+      res.status(500).json({ success: false, error: err.message || "Failed to analyze PRD with OpenAI" });
     }
   });
 
-  // Step 2: Dynamic Positive/Negative/Validation/Boundary/Edge/E2E Scenario Generation (Gemini)
+  // Step 2: Dynamic Positive/Negative/Validation/Boundary/Edge/E2E Scenario Generation (OpenAI)
   app.post("/api/generate/scenarios", async (req: Request, res: Response) => {
     try {
       const { requirements, prdContent } = req.body;
@@ -66,11 +66,11 @@ async function startServer() {
       res.json({ success: true, scenarios });
     } catch (err: any) {
       console.error("Error in /api/generate/scenarios:", err);
-      res.status(500).json({ success: false, error: err.message || "Failed to generate test scenarios with Gemini" });
+      res.status(500).json({ success: false, error: err.message || "Failed to generate test scenarios with OpenAI" });
     }
   });
 
-  // Step 2.5: Requirement/Scenario ↔ Live Application Mapping (Gemini + Playwright Snapshot)
+  // Step 2.5: Requirement/Scenario ↔ Live Application Mapping (OpenAI + Playwright Snapshot)
   app.post("/api/generate/mappings", async (req: Request, res: Response) => {
     try {
       const { requirements, snapshot } = req.body;
@@ -90,7 +90,7 @@ async function startServer() {
     }
   });
 
-  // Step 3: Application-Aware Detailed Manual Test Case Generation (Gemini)
+  // Step 3: Application-Aware Detailed Manual Test Case Generation (OpenAI)
   app.post("/api/generate/testcases", async (req: Request, res: Response) => {
     try {
       const { requirements, scenarios, snapshot, liveMappings } = req.body;

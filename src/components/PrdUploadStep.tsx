@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { FileText, Sparkles, Upload, FileCode, CheckCircle2, ChevronRight, RefreshCw, AlertTriangle, Eye, ShieldAlert } from "lucide-react";
-import { PRESET_PRD_OPTIONS } from "../data/sauceDemoPrd.js";
+import { PRESET_PRD_OPTIONS } from "../data/demoPrd.js";
 import { type StructuredRequirement } from "../types/pipeline.js";
 
 interface PrdUploadStepProps {
@@ -115,7 +115,7 @@ export const PrdUploadStep: React.FC<PrdUploadStepProps> = ({
               {isAnalyzing ? (
                 <>
                   <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-                  <span>Extracting with Gemini...</span>
+                  <span>Extracting with OpenAI...</span>
                 </>
               ) : (
                 <>

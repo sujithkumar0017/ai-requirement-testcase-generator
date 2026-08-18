@@ -51,7 +51,7 @@ export const ConfigurationPanel: React.FC<ConfigurationPanelProps> = ({
               <span className="text-xs text-slate-500 font-medium">Connect your QA automation stack</span>
             </div>
             <p className="text-xs text-slate-500 mt-0.5">
-              Sauce Labs credentials, Jira defect integration, email notifications, and live browser target.
+              Live browser target configuration.
             </p>
           </div>
         </div>
@@ -76,100 +76,8 @@ export const ConfigurationPanel: React.FC<ConfigurationPanelProps> = ({
       {/* Configuration Content */}
       {!isCollapsed && (
         <div className="p-6 space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {/* Sauce Labs Username */}
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-                Sauce Labs Username
-              </label>
-              <input
-                id="cfg-sauce-username"
-                type="text"
-                value={config.sauceUsername}
-                onChange={(e) => handleInputChange("sauceUsername", e.target.value)}
-                placeholder="e.g. oauth-standard-user"
-                className="w-full px-3.5 py-2 text-sm bg-slate-50/60 border border-slate-300 rounded-lg text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-colors"
-              />
-            </div>
-
-            {/* Sauce Labs Access Key */}
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-                Sauce Labs Access Key
-              </label>
-              <input
-                id="cfg-sauce-access-key"
-                type="password"
-                value={config.sauceAccessKey}
-                onChange={(e) => handleInputChange("sauceAccessKey", e.target.value)}
-                placeholder="••••••••••••••••"
-                className="w-full px-3.5 py-2 text-sm bg-slate-50/60 border border-slate-300 rounded-lg text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-colors"
-              />
-            </div>
-
-            {/* Jira Project URL */}
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-                Jira Project URL
-              </label>
-              <input
-                id="cfg-jira-url"
-                type="url"
-                value={config.jiraProjectUrl}
-                onChange={(e) => handleInputChange("jiraProjectUrl", e.target.value)}
-                placeholder="https://your-company.atlassian.net/jira"
-                className="w-full px-3.5 py-2 text-sm bg-slate-50/60 border border-slate-300 rounded-lg text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-colors"
-              />
-            </div>
-
-            {/* Jira API Token */}
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-                Jira API Token
-              </label>
-              <input
-                id="cfg-jira-token"
-                type="password"
-                value={config.jiraApiToken}
-                onChange={(e) => handleInputChange("jiraApiToken", e.target.value)}
-                placeholder="••••••••••••••••"
-                className="w-full px-3.5 py-2 text-sm bg-slate-50/60 border border-slate-300 rounded-lg text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-colors"
-              />
-            </div>
-
-            {/* Jira Email */}
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-                Jira Email Address
-              </label>
-              <input
-                id="cfg-jira-email"
-                type="email"
-                value={config.jiraEmail}
-                onChange={(e) => handleInputChange("jiraEmail", e.target.value)}
-                placeholder="you@company.com"
-                className="w-full px-3.5 py-2 text-sm bg-slate-50/60 border border-slate-300 rounded-lg text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-colors"
-              />
-            </div>
-
-            {/* Report Email */}
-            <div>
-              <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-                Report Email Destination
-              </label>
-              <input
-                id="cfg-report-email"
-                type="email"
-                value={config.reportEmail}
-                onChange={(e) => handleInputChange("reportEmail", e.target.value)}
-                placeholder="qa-reports@company.com"
-                className="w-full px-3.5 py-2 text-sm bg-slate-50/60 border border-slate-300 rounded-lg text-slate-800 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-colors"
-              />
-            </div>
-          </div>
-
           {/* Target App URL & Browser Feasibility Check */}
-          <div className="pt-4 border-t border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="flex-1">
               <label className="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
                 Target Application URL (Browser Exploration & Test Execution)
@@ -182,7 +90,7 @@ export const ConfigurationPanel: React.FC<ConfigurationPanelProps> = ({
                     type="url"
                     value={config.targetAppUrl}
                     onChange={(e) => handleInputChange("targetAppUrl", e.target.value)}
-                    placeholder="https://www.saucedemo.com"
+                    placeholder="https://demoqa.com/text-box"
                     className="w-full pl-9 pr-3.5 py-2 text-sm bg-slate-50/60 border border-slate-300 rounded-lg text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 font-mono text-xs"
                   />
                 </div>

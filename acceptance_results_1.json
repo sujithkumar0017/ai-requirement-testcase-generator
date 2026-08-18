@@ -1,0 +1,710 @@
+{
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "title": "User Input Fields",
+      "originalText": "The user must be able to enter their Full Name, Email, Current Address, and Permanent Address.",
+      "category": "Form Behavior",
+      "expectedBehavior": "Users can input text into the Full Name, Email, Current Address, and Permanent Address fields.",
+      "observability": "UI_OBSERVABLE",
+      "mappingStatus": "MAPPED",
+      "coverageStatus": "NOT_COVERED",
+      "mappedControls": [
+        "Full Name input (id=userName)",
+        "Email input (id=userEmail)",
+        "Current Address textarea (id=currentAddress)",
+        "Permanent Address textarea (id=permanentAddress)"
+      ],
+      "mappingDetails": "All required input fields are present and visible on the page."
+    },
+    {
+      "id": "REQ-002",
+      "title": "Submit Button Functionality",
+      "originalText": "Clicking the 'Submit' button must display the entered information below the form.",
+      "category": "Functional",
+      "expectedBehavior": "Upon clicking the 'Submit' button, the form data is displayed below the form.",
+      "observability": "UI_OBSERVABLE",
+      "mappingStatus": "MAPPED",
+      "coverageStatus": "NOT_COVERED",
+      "mappedControls": [
+        "Submit button (id=submit)"
+      ],
+      "mappingDetails": "The Submit button is present and visible on the page."
+    },
+    {
+      "id": "REQ-003",
+      "title": "Email Validation",
+      "originalText": "If an invalid email format is entered (e.g., missing @), the email field must indicate an error (red border) and submission should not display the output.",
+      "category": "Validation",
+      "expectedBehavior": "The email field shows a red border for invalid email formats and prevents form submission.",
+      "observability": "UI_OBSERVABLE",
+      "mappingStatus": "MAPPED",
+      "coverageStatus": "NOT_COVERED",
+      "mappedControls": [
+        "Email input (id=userEmail)"
+      ],
+      "mappingDetails": "Email input field is present; validation behavior needs to be tested."
+    },
+    {
+      "id": "REQ-004",
+      "title": "Interaction Logging",
+      "originalText": "All interactions must be logged to the backend metrics system (Backend Requirement).",
+      "category": "Non-UI",
+      "expectedBehavior": "Every user interaction with the form is logged in the backend metrics system.",
+      "observability": "NON_UI",
+      "mappingStatus": "NOT_UI_VERIFIABLE",
+      "coverageStatus": "NOT_COVERED",
+      "mappedControls": [],
+      "mappingDetails": "This requirement involves backend logging, which cannot be verified through the UI."
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "SCN-001",
+      "number": 1,
+      "module": "Form Behavior",
+      "title": "1. Form Behavior - Enter Valid User Information",
+      "description": "Verify that the user can enter valid Full Name, Email, Current Address, and Permanent Address.",
+      "type": "POSITIVE",
+      "requirementIds": [
+        "REQ-001"
+      ],
+      "expectedOutcome": "User can input text into all fields without any errors."
+    },
+    {
+      "id": "SCN-002",
+      "number": 2,
+      "module": "Form Behavior",
+      "title": "2. Form Behavior - Submit Button Displays Information",
+      "description": "Verify that clicking the 'Submit' button displays the entered information below the form.",
+      "type": "POSITIVE",
+      "requirementIds": [
+        "REQ-002"
+      ],
+      "expectedOutcome": "Form data is displayed below the form upon submission."
+    },
+    {
+      "id": "SCN-003",
+      "number": 3,
+      "module": "Validation",
+      "title": "3. Validation - Invalid Email Format",
+      "description": "Verify that entering an invalid email format shows an error and prevents form submission.",
+      "type": "NEGATIVE",
+      "requirementIds": [
+        "REQ-003"
+      ],
+      "expectedOutcome": "Email field shows a red border and form submission is prevented."
+    },
+    {
+      "id": "SCN-004",
+      "number": 4,
+      "module": "Validation",
+      "title": "4. Validation - Mandatory Fields Omission",
+      "description": "Verify that omitting mandatory fields prevents form submission.",
+      "type": "VALIDATION",
+      "requirementIds": [
+        "REQ-001"
+      ],
+      "expectedOutcome": "Form submission is prevented and appropriate error messages are displayed."
+    },
+    {
+      "id": "SCN-005",
+      "number": 5,
+      "module": "Validation",
+      "title": "5. Validation - Email Format Check",
+      "description": "Verify that the email field accepts only valid email formats.",
+      "type": "VALIDATION",
+      "requirementIds": [
+        "REQ-003"
+      ],
+      "expectedOutcome": "Only valid email formats are accepted; invalid formats show an error."
+    },
+    {
+      "id": "SCN-006",
+      "number": 6,
+      "module": "Boundary",
+      "title": "6. Boundary - Maximum Input Length",
+      "description": "Verify that the input fields enforce maximum character limits.",
+      "type": "BOUNDARY",
+      "requirementIds": [
+        "REQ-001"
+      ],
+      "expectedOutcome": "Input fields do not accept characters beyond the maximum limit."
+    },
+    {
+      "id": "SCN-007",
+      "number": 7,
+      "module": "Boundary",
+      "title": "7. Boundary - Minimum Input Length",
+      "description": "Verify that the input fields enforce minimum character limits.",
+      "type": "BOUNDARY",
+      "requirementIds": [
+        "REQ-001"
+      ],
+      "expectedOutcome": "Input fields require a minimum number of characters to proceed."
+    },
+    {
+      "id": "SCN-008",
+      "number": 8,
+      "module": "Edge",
+      "title": "8. Edge - Unusual Input Sequences",
+      "description": "Verify form behavior with unusual input sequences and rapid field changes.",
+      "type": "EDGE",
+      "requirementIds": [
+        "REQ-001"
+      ],
+      "expectedOutcome": "Form handles unusual input sequences without errors."
+    },
+    {
+      "id": "SCN-009",
+      "number": 9,
+      "module": "E2E",
+      "title": "9. E2E - Complete Form Submission Journey",
+      "description": "Verify the complete end-to-end journey from entering data to form submission and display.",
+      "type": "E2E",
+      "requirementIds": [
+        "REQ-001",
+        "REQ-002",
+        "REQ-003"
+      ],
+      "expectedOutcome": "User can complete the form and see the data displayed correctly."
+    },
+    {
+      "id": "SCN-010",
+      "number": 10,
+      "module": "Non-UI",
+      "title": "10. Non-UI - Interaction Logging",
+      "description": "Verify that all user interactions with the form are logged to the backend metrics system.",
+      "type": "POSITIVE",
+      "requirementIds": [
+        "REQ-004"
+      ],
+      "expectedOutcome": "All interactions are logged correctly in the backend metrics system."
+    }
+  ],
+  "testCases": [
+    {
+      "id": "TC_001",
+      "number": 1,
+      "title": "Form Behavior - Enter Valid User Information",
+      "module": "Form Behavior",
+      "functionalArea": "Form Behavior",
+      "scenarioType": "POSITIVE",
+      "priority": "High",
+      "preconditions": "User is on the form page at https://demoqa.com/text-box with no active session",
+      "testData": "Full Name: John Doe | Email: john.doe@example.com | Current Address: 123 Main St | Permanent Address: 456 Elm St",
+      "steps": [
+        "1. Open https://demoqa.com/text-box in a browser.",
+        "2. In the 'Full Name' field, enter 'John Doe'.",
+        "3. In the 'Email' field, enter 'john.doe@example.com'.",
+        "4. In the 'Current Address' field, enter '123 Main St'.",
+        "5. In the 'Permanent Address' field, enter '456 Elm St'."
+      ],
+      "expectedResult": "User can input text into all fields without any errors.",
+      "applicationMapping": "Full Name, Email, Current Address, and Permanent Address fields on https://demoqa.com/text-box",
+      "requirementId": "REQ-001",
+      "scenarioId": "SCN-001",
+      "coverageStatus": "COVERED",
+      "reviewStatus": "Unreviewed",
+      "status": "PASSED"
+    },
+    {
+      "id": "TC_002",
+      "number": 2,
+      "title": "Submit Button Displays Information",
+      "module": "Form Behavior",
+      "functionalArea": "Form Behavior",
+      "scenarioType": "POSITIVE",
+      "priority": "High",
+      "preconditions": "User has entered valid data in all form fields on https://demoqa.com/text-box",
+      "testData": "Full Name: John Doe | Email: john.doe@example.com | Current Address: 123 Main St | Permanent Address: 456 Elm St",
+      "steps": [
+        "1. Ensure all form fields are filled with valid data.",
+        "2. Click the 'Submit' button.",
+        "3. Verify that the entered information is displayed below the form."
+      ],
+      "expectedResult": "Form data is displayed below the form upon submission.",
+      "applicationMapping": "Submit button and form data display on https://demoqa.com/text-box",
+      "requirementId": "REQ-002",
+      "scenarioId": "SCN-002",
+      "coverageStatus": "COVERED",
+      "reviewStatus": "Unreviewed",
+      "status": "PASSED"
+    },
+    {
+      "id": "TC_003",
+      "number": 3,
+      "title": "Invalid Email Format",
+      "module": "Validation",
+      "functionalArea": "Validation",
+      "scenarioType": "NEGATIVE",
+      "priority": "High",
+      "preconditions": "User is on the form page at https://demoqa.com/text-box with no active session",
+      "testData": "Email: invalid-email-format",
+      "steps": [
+        "1. Open https://demoqa.com/text-box in a browser.",
+        "2. In the 'Email' field, enter 'invalid-email-format'.",
+        "3. Click the 'Submit' button.",
+        "4. Verify that the email field shows a red border.",
+        "5. Verify that the form submission is prevented and no data is displayed below the form."
+      ],
+      "expectedResult": "Email field shows a red border and form submission is prevented.",
+      "applicationMapping": "Email input field on https://demoqa.com/text-box",
+      "requirementId": "REQ-003",
+      "scenarioId": "SCN-003",
+      "coverageStatus": "COVERED",
+      "reviewStatus": "Unreviewed",
+      "status": "PASSED"
+    },
+    {
+      "id": "TC_004",
+      "number": 4,
+      "title": "Interaction Logging",
+      "module": "Non-UI",
+      "functionalArea": "Non-UI",
+      "scenarioType": "POSITIVE",
+      "priority": "Medium",
+      "preconditions": "User is on the form page at https://demoqa.com/text-box with no active session",
+      "testData": "Full Name: John Doe | Email: john.doe@example.com | Current Address: 123 Main St | Permanent Address: 456 Elm St",
+      "steps": [
+        "1. Open https://demoqa.com/text-box in a browser.",
+        "2. Fill in all form fields with valid data.",
+        "3. Click the 'Submit' button.",
+        "4. Verify through backend logs that all interactions are logged correctly."
+      ],
+      "expectedResult": "All interactions are logged correctly in the backend metrics system.",
+      "applicationMapping": "Form interactions on https://demoqa.com/text-box",
+      "requirementId": "REQ-004",
+      "scenarioId": "SCN-010",
+      "coverageStatus": "NOT_UI_VERIFIABLE",
+      "reviewStatus": "Unreviewed",
+      "status": "PASSED"
+    }
+  ],
+  "snapshot": {
+    "url": "https://demoqa.com/text-box",
+    "finalUrl": "https://demoqa.com/text-box",
+    "pageTitle": "demosite",
+    "timestamp": "2026-08-18T09:37:19.538Z",
+    "responseTimeMs": 7724,
+    "headings": [
+      {
+        "level": 1,
+        "text": "Text Box"
+      }
+    ],
+    "controls": [
+      {
+        "id": "btn-1",
+        "type": "button",
+        "role": "button",
+        "accessibleName": "Unnamed Button",
+        "tagName": "button",
+        "isVisible": false,
+        "isEnabled": true
+      },
+      {
+        "id": "submit",
+        "type": "button",
+        "role": "button",
+        "accessibleName": "Submit",
+        "tagName": "button",
+        "isVisible": true,
+        "isEnabled": true
+      },
+      {
+        "id": "userName",
+        "type": "textbox",
+        "role": "textbox",
+        "accessibleName": "Full Name",
+        "tagName": "input",
+        "isVisible": true,
+        "isEnabled": true,
+        "placeholder": "Full Name",
+        "inputType": "text",
+        "isMandatory": false
+      },
+      {
+        "id": "userEmail",
+        "type": "textbox",
+        "role": "textbox",
+        "accessibleName": "name@example.com",
+        "tagName": "input",
+        "isVisible": true,
+        "isEnabled": true,
+        "placeholder": "name@example.com",
+        "inputType": "email",
+        "isMandatory": false
+      },
+      {
+        "id": "currentAddress",
+        "type": "textbox",
+        "role": "textbox",
+        "accessibleName": "Current Address",
+        "tagName": "textarea",
+        "isVisible": true,
+        "isEnabled": true,
+        "placeholder": "Current Address",
+        "inputType": "textarea",
+        "isMandatory": false
+      },
+      {
+        "id": "permanentAddress",
+        "type": "textbox",
+        "role": "textbox",
+        "accessibleName": "textarea input",
+        "tagName": "textarea",
+        "isVisible": true,
+        "isEnabled": true,
+        "inputType": "textarea",
+        "isMandatory": false
+      },
+      {
+        "id": "link-2",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Text Box",
+        "tagName": "a",
+        "isVisible": true,
+        "isEnabled": true,
+        "href": "/text-box"
+      },
+      {
+        "id": "link-3",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Check Box",
+        "tagName": "a",
+        "isVisible": true,
+        "isEnabled": true,
+        "href": "/checkbox"
+      },
+      {
+        "id": "link-4",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Radio Button",
+        "tagName": "a",
+        "isVisible": true,
+        "isEnabled": true,
+        "href": "/radio-button"
+      },
+      {
+        "id": "link-5",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Web Tables",
+        "tagName": "a",
+        "isVisible": true,
+        "isEnabled": true,
+        "href": "/webtables"
+      },
+      {
+        "id": "link-6",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Buttons",
+        "tagName": "a",
+        "isVisible": true,
+        "isEnabled": true,
+        "href": "/buttons"
+      },
+      {
+        "id": "link-7",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Links",
+        "tagName": "a",
+        "isVisible": true,
+        "isEnabled": true,
+        "href": "/links"
+      },
+      {
+        "id": "link-8",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Broken Links - Images",
+        "tagName": "a",
+        "isVisible": true,
+        "isEnabled": true,
+        "href": "/broken"
+      },
+      {
+        "id": "link-9",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Upload and Download",
+        "tagName": "a",
+        "isVisible": true,
+        "isEnabled": true,
+        "href": "/upload-download"
+      },
+      {
+        "id": "link-10",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Dynamic Properties",
+        "tagName": "a",
+        "isVisible": true,
+        "isEnabled": true,
+        "href": "/dynamic-properties"
+      },
+      {
+        "id": "link-11",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Practice Form",
+        "tagName": "a",
+        "isVisible": false,
+        "isEnabled": true,
+        "href": "/automation-practice-form"
+      },
+      {
+        "id": "link-12",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Browser Windows",
+        "tagName": "a",
+        "isVisible": false,
+        "isEnabled": true,
+        "href": "/browser-windows"
+      },
+      {
+        "id": "link-13",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Alerts",
+        "tagName": "a",
+        "isVisible": false,
+        "isEnabled": true,
+        "href": "/alerts"
+      },
+      {
+        "id": "link-14",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Frames",
+        "tagName": "a",
+        "isVisible": false,
+        "isEnabled": true,
+        "href": "/frames"
+      },
+      {
+        "id": "link-15",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Nested Frames",
+        "tagName": "a",
+        "isVisible": false,
+        "isEnabled": true,
+        "href": "/nestedframes"
+      },
+      {
+        "id": "link-16",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Modal Dialogs",
+        "tagName": "a",
+        "isVisible": false,
+        "isEnabled": true,
+        "href": "/modal-dialogs"
+      },
+      {
+        "id": "link-17",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Accordian",
+        "tagName": "a",
+        "isVisible": false,
+        "isEnabled": true,
+        "href": "/accordian"
+      },
+      {
+        "id": "link-18",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Auto Complete",
+        "tagName": "a",
+        "isVisible": false,
+        "isEnabled": true,
+        "href": "/auto-complete"
+      },
+      {
+        "id": "link-19",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Date Picker",
+        "tagName": "a",
+        "isVisible": false,
+        "isEnabled": true,
+        "href": "/date-picker"
+      },
+      {
+        "id": "link-20",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Slider",
+        "tagName": "a",
+        "isVisible": false,
+        "isEnabled": true,
+        "href": "/slider"
+      },
+      {
+        "id": "link-21",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Progress Bar",
+        "tagName": "a",
+        "isVisible": false,
+        "isEnabled": true,
+        "href": "/progress-bar"
+      },
+      {
+        "id": "link-22",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Tabs",
+        "tagName": "a",
+        "isVisible": false,
+        "isEnabled": true,
+        "href": "/tabs"
+      },
+      {
+        "id": "link-23",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Tool Tips",
+        "tagName": "a",
+        "isVisible": false,
+        "isEnabled": true,
+        "href": "/tool-tips"
+      },
+      {
+        "id": "link-24",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Menu",
+        "tagName": "a",
+        "isVisible": false,
+        "isEnabled": true,
+        "href": "/menu"
+      },
+      {
+        "id": "link-25",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Select Menu",
+        "tagName": "a",
+        "isVisible": false,
+        "isEnabled": true,
+        "href": "/select-menu"
+      },
+      {
+        "id": "link-26",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Sortable",
+        "tagName": "a",
+        "isVisible": false,
+        "isEnabled": true,
+        "href": "/sortable"
+      },
+      {
+        "id": "link-27",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Selectable",
+        "tagName": "a",
+        "isVisible": false,
+        "isEnabled": true,
+        "href": "/selectable"
+      },
+      {
+        "id": "link-28",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Resizable",
+        "tagName": "a",
+        "isVisible": false,
+        "isEnabled": true,
+        "href": "/resizable"
+      },
+      {
+        "id": "link-29",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Droppable",
+        "tagName": "a",
+        "isVisible": false,
+        "isEnabled": true,
+        "href": "/droppable"
+      },
+      {
+        "id": "link-30",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Dragabble",
+        "tagName": "a",
+        "isVisible": false,
+        "isEnabled": true,
+        "href": "/dragabble"
+      },
+      {
+        "id": "link-31",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Login",
+        "tagName": "a",
+        "isVisible": false,
+        "isEnabled": true,
+        "href": "/login"
+      },
+      {
+        "id": "link-32",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Book Store",
+        "tagName": "a",
+        "isVisible": false,
+        "isEnabled": true,
+        "href": "/books"
+      },
+      {
+        "id": "link-33",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Profile",
+        "tagName": "a",
+        "isVisible": false,
+        "isEnabled": true,
+        "href": "/profile"
+      },
+      {
+        "id": "link-34",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Book Store API",
+        "tagName": "a",
+        "isVisible": false,
+        "isEnabled": true,
+        "href": "/swagger"
+      }
+    ],
+    "forms": [
+      {
+        "id": "userForm",
+        "method": "GET",
+        "controlsCount": 5,
+        "hasSubmitButton": false
+      }
+    ],
+    "stats": {
+      "totalHeadings": 1,
+      "totalButtons": 2,
+      "totalLinks": 33,
+      "totalInputs": 4,
+      "totalForms": 1,
+      "totalInteractive": 39
+    }
+  }
+}

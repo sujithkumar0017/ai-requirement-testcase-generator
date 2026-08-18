@@ -1,0 +1,598 @@
+{
+  "requirements": [
+    {
+      "id": "REQ-001",
+      "title": "User Login with Credentials",
+      "originalText": "Users must be able to log in with username 'practice' and password 'SuperSecretPassword!'.",
+      "category": "Authentication",
+      "expectedBehavior": "The system allows users to log in using the specified username and password.",
+      "observability": "UI_OBSERVABLE",
+      "mappingStatus": "MAPPED",
+      "coverageStatus": "NOT_COVERED",
+      "mappedControls": [
+        "Username input (id=username)",
+        "Password input (id=password)",
+        "Login button (id=submit-login)"
+      ],
+      "mappingDetails": "Mapped to live login form at https://practice.expandtesting.com/login"
+    },
+    {
+      "id": "REQ-002",
+      "title": "Successful Login Navigation",
+      "originalText": "Successful login must navigate the user to the secure area page and show a success flash message.",
+      "category": "Navigation",
+      "expectedBehavior": "Upon successful login, the user is redirected to the secure area page and a success flash message is displayed.",
+      "observability": "UI_OBSERVABLE",
+      "mappingStatus": "MAPPED",
+      "coverageStatus": "NOT_COVERED",
+      "mappedControls": [],
+      "mappingDetails": "Requires navigation to a post-login page not visible on this initial page."
+    },
+    {
+      "id": "REQ-003",
+      "title": "Invalid Credentials Message",
+      "originalText": "Entering an incorrect password must show a failure flash message indicating invalid credentials.",
+      "category": "Validation",
+      "expectedBehavior": "If the user enters an incorrect password, a failure flash message is displayed indicating invalid credentials.",
+      "observability": "UI_OBSERVABLE",
+      "mappingStatus": "MAPPED",
+      "coverageStatus": "NOT_COVERED",
+      "mappedControls": [
+        "Username input (id=username)",
+        "Password input (id=password)",
+        "Login button (id=submit-login)"
+      ],
+      "mappingDetails": "Mapped to live login form at https://practice.expandtesting.com/login. Flash message observability requires incorrect login attempt."
+    },
+    {
+      "id": "REQ-004",
+      "title": "Login Attempt Limitation",
+      "originalText": "The system must limit login attempts to 5 per minute (Backend Requirement).",
+      "category": "Security",
+      "expectedBehavior": "The system restricts login attempts to a maximum of 5 per minute to prevent brute force attacks.",
+      "observability": "NON_UI",
+      "mappingStatus": "NOT_UI_VERIFIABLE",
+      "coverageStatus": "NOT_COVERED",
+      "mappedControls": [],
+      "mappingDetails": "This is a backend requirement and cannot be verified through the UI."
+    }
+  ],
+  "scenarios": [
+    {
+      "id": "SCN-001",
+      "number": 1,
+      "module": "Authentication",
+      "title": "1. Authentication - Valid User Login",
+      "description": "Verify successful user login with valid credentials and redirection to landing page",
+      "type": "POSITIVE",
+      "requirementIds": [
+        "REQ-001"
+      ],
+      "expectedOutcome": "User is authenticated and redirected to the secure area page"
+    },
+    {
+      "id": "SCN-002",
+      "number": 2,
+      "module": "Navigation",
+      "title": "2. Navigation - Successful Login Redirection",
+      "description": "Verify that after a successful login, the user is redirected to the secure area page and a success flash message is displayed",
+      "type": "POSITIVE",
+      "requirementIds": [
+        "REQ-002"
+      ],
+      "expectedOutcome": "User is redirected to the secure area page and a success flash message is displayed"
+    },
+    {
+      "id": "SCN-003",
+      "number": 3,
+      "module": "Validation",
+      "title": "3. Validation - Invalid Credentials Message",
+      "description": "Verify that entering an incorrect password shows a failure flash message indicating invalid credentials",
+      "type": "NEGATIVE",
+      "requirementIds": [
+        "REQ-003"
+      ],
+      "expectedOutcome": "Failure flash message is displayed indicating invalid credentials"
+    },
+    {
+      "id": "SCN-004",
+      "number": 4,
+      "module": "Security",
+      "title": "4. Security - Login Attempt Limitation",
+      "description": "Verify that the system limits login attempts to 5 per minute to prevent brute force attacks",
+      "type": "NEGATIVE",
+      "requirementIds": [
+        "REQ-004"
+      ],
+      "expectedOutcome": "User is blocked from attempting more than 5 logins in a minute"
+    },
+    {
+      "id": "SCN-005",
+      "number": 5,
+      "module": "Validation",
+      "title": "5. Validation - Missing Username",
+      "description": "Verify that login fails when the username is omitted",
+      "type": "VALIDATION",
+      "requirementIds": [
+        "REQ-001"
+      ],
+      "expectedOutcome": "Error message is displayed indicating that the username is required"
+    },
+    {
+      "id": "SCN-006",
+      "number": 6,
+      "module": "Validation",
+      "title": "6. Validation - Missing Password",
+      "description": "Verify that login fails when the password is omitted",
+      "type": "VALIDATION",
+      "requirementIds": [
+        "REQ-001"
+      ],
+      "expectedOutcome": "Error message is displayed indicating that the password is required"
+    },
+    {
+      "id": "SCN-007",
+      "number": 7,
+      "module": "Boundary",
+      "title": "7. Boundary - Maximum Password Length",
+      "description": "Verify that the system handles maximum password length correctly",
+      "type": "BOUNDARY",
+      "requirementIds": [
+        "REQ-001"
+      ],
+      "expectedOutcome": "System accepts passwords up to the maximum length and rejects longer passwords"
+    },
+    {
+      "id": "SCN-008",
+      "number": 8,
+      "module": "Boundary",
+      "title": "8. Boundary - Minimum Password Length",
+      "description": "Verify that the system enforces minimum password length",
+      "type": "BOUNDARY",
+      "requirementIds": [
+        "REQ-001"
+      ],
+      "expectedOutcome": "System rejects passwords shorter than the minimum length"
+    },
+    {
+      "id": "SCN-009",
+      "number": 9,
+      "module": "Edge",
+      "title": "9. Edge - Session Reset After Logout",
+      "description": "Verify that the session is reset after the user logs out",
+      "type": "EDGE",
+      "requirementIds": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "expectedOutcome": "User session is terminated and user is redirected to the login page"
+    },
+    {
+      "id": "SCN-010",
+      "number": 10,
+      "module": "E2E",
+      "title": "10. E2E - Complete User Login and Logout Journey",
+      "description": "Verify the complete end-to-end journey of user login and logout",
+      "type": "E2E",
+      "requirementIds": [
+        "REQ-001",
+        "REQ-002"
+      ],
+      "expectedOutcome": "User logs in successfully, navigates to the secure area, and logs out, returning to the login page"
+    }
+  ],
+  "testCases": [
+    {
+      "id": "TC_AUTH_001",
+      "number": 1,
+      "title": "Valid User Login Verification",
+      "module": "Authentication",
+      "functionalArea": "Authentication",
+      "scenarioType": "POSITIVE",
+      "priority": "High",
+      "preconditions": "User is on the login page at https://practice.expandtesting.com/login with no active session",
+      "testData": "Username: practice | Password: SuperSecretPassword!",
+      "steps": [
+        "1. Open https://practice.expandtesting.com/login in a browser.",
+        "2. In the 'Username' input field, enter 'practice'.",
+        "3. In the 'Password' input field, enter 'SuperSecretPassword!'.",
+        "4. Click the 'Login' button.",
+        "5. Verify that the user is redirected to the secure area page and the page title is 'Secure Area'."
+      ],
+      "expectedResult": "User is logged in successfully and lands on the secure area page.",
+      "applicationMapping": "Login form (Username, Password fields, Login button) on target URL",
+      "requirementId": "REQ-001",
+      "scenarioId": "SCN-001",
+      "coverageStatus": "COVERED",
+      "reviewStatus": "Unreviewed",
+      "status": "PASSED"
+    },
+    {
+      "id": "TC_NAV_002",
+      "number": 2,
+      "title": "Successful Login Redirection Verification",
+      "module": "Navigation",
+      "functionalArea": "Navigation",
+      "scenarioType": "POSITIVE",
+      "priority": "High",
+      "preconditions": "User is on the login page at https://practice.expandtesting.com/login with no active session",
+      "testData": "Username: practice | Password: SuperSecretPassword!",
+      "steps": [
+        "1. Open https://practice.expandtesting.com/login in a browser.",
+        "2. In the 'Username' input field, enter 'practice'.",
+        "3. In the 'Password' input field, enter 'SuperSecretPassword!'.",
+        "4. Click the 'Login' button.",
+        "5. Verify that the user is redirected to the secure area page.",
+        "6. Verify that a success flash message is displayed on the page."
+      ],
+      "expectedResult": "User is redirected to the secure area page and a success flash message is displayed.",
+      "applicationMapping": "Login form and post-login secure area page",
+      "requirementId": "REQ-002",
+      "scenarioId": "SCN-002",
+      "coverageStatus": "COVERED",
+      "reviewStatus": "Unreviewed",
+      "status": "PASSED"
+    },
+    {
+      "id": "TC_VAL_003",
+      "number": 3,
+      "title": "Invalid Credentials Message Verification",
+      "module": "Validation",
+      "functionalArea": "Validation",
+      "scenarioType": "NEGATIVE",
+      "priority": "High",
+      "preconditions": "User is on the login page at https://practice.expandtesting.com/login with no active session",
+      "testData": "Username: practice | Password: WrongPassword",
+      "steps": [
+        "1. Open https://practice.expandtesting.com/login in a browser.",
+        "2. In the 'Username' input field, enter 'practice'.",
+        "3. In the 'Password' input field, enter 'WrongPassword'.",
+        "4. Click the 'Login' button.",
+        "5. Verify that a failure flash message is displayed indicating invalid credentials."
+      ],
+      "expectedResult": "Failure flash message is displayed indicating invalid credentials.",
+      "applicationMapping": "Login form (Username, Password fields, Login button) on target URL",
+      "requirementId": "REQ-003",
+      "scenarioId": "SCN-003",
+      "coverageStatus": "COVERED",
+      "reviewStatus": "Unreviewed",
+      "status": "PASSED"
+    },
+    {
+      "id": "TC_SEC_004",
+      "number": 4,
+      "title": "Login Attempt Limitation Verification",
+      "module": "Security",
+      "functionalArea": "Security",
+      "scenarioType": "NEGATIVE",
+      "priority": "High",
+      "preconditions": "User is on the login page at https://practice.expandtesting.com/login with no active session",
+      "testData": "Username: practice | Password: WrongPassword",
+      "steps": [
+        "1. Open https://practice.expandtesting.com/login in a browser.",
+        "2. Attempt to log in with 'practice' and 'WrongPassword' five times within one minute.",
+        "3. On the sixth attempt, verify that the login is blocked and an appropriate message is displayed."
+      ],
+      "expectedResult": "User is blocked from attempting more than 5 logins in a minute.",
+      "applicationMapping": "Login form (Username, Password fields, Login button) on target URL",
+      "requirementId": "REQ-004",
+      "scenarioId": "SCN-004",
+      "coverageStatus": "NOT_UI_VERIFIABLE",
+      "reviewStatus": "Unreviewed",
+      "status": "PASSED"
+    }
+  ],
+  "snapshot": {
+    "url": "https://practice.expandtesting.com/login",
+    "finalUrl": "https://practice.expandtesting.com/login",
+    "pageTitle": "Test Login Page for Automation Testing Practice",
+    "timestamp": "2026-08-18T09:37:29.112Z",
+    "responseTimeMs": 4885,
+    "headings": [
+      {
+        "level": 1,
+        "text": "Test Login page for Automation Testing Practice"
+      },
+      {
+        "level": 2,
+        "text": "How to test the login page?"
+      },
+      {
+        "level": 3,
+        "text": "How Does Form-Based Authentication Work?"
+      },
+      {
+        "level": 2,
+        "text": "Login Automation Test Cases"
+      },
+      {
+        "level": 2,
+        "text": "Login Automation Test Cases"
+      },
+      {
+        "level": 3,
+        "text": "Test Case 1: Successful Login"
+      },
+      {
+        "level": 3,
+        "text": "Test Case 2: Invalid Username"
+      },
+      {
+        "level": 3,
+        "text": "Test Case 3: Invalid Password"
+      },
+      {
+        "level": 4,
+        "text": "Practice Test Automation WebSite for Web UI and Rest API"
+      }
+    ],
+    "controls": [
+      {
+        "id": "btn-1",
+        "type": "button",
+        "role": "button",
+        "accessibleName": "Toggle navigation",
+        "tagName": "button",
+        "isVisible": false,
+        "isEnabled": true
+      },
+      {
+        "id": "examples-dropdown",
+        "type": "button",
+        "role": "button",
+        "accessibleName": "Demos",
+        "tagName": "a",
+        "isVisible": true,
+        "isEnabled": true
+      },
+      {
+        "id": "submit-login",
+        "type": "button",
+        "role": "button",
+        "accessibleName": "Login",
+        "tagName": "button",
+        "isVisible": true,
+        "isEnabled": true
+      },
+      {
+        "id": "username",
+        "type": "textbox",
+        "role": "textbox",
+        "accessibleName": "Username",
+        "tagName": "input",
+        "isVisible": true,
+        "isEnabled": true,
+        "inputType": "text",
+        "isMandatory": false
+      },
+      {
+        "id": "password",
+        "type": "password",
+        "role": "password",
+        "accessibleName": "Password",
+        "tagName": "input",
+        "isVisible": true,
+        "isEnabled": true,
+        "inputType": "password",
+        "isMandatory": false
+      },
+      {
+        "id": "link-2",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "PMP Practice",
+        "tagName": "a",
+        "isVisible": true,
+        "isEnabled": true,
+        "href": "https://pmp.expandtesting.com/"
+      },
+      {
+        "id": "link-3",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "SUT",
+        "tagName": "a",
+        "isVisible": true,
+        "isEnabled": true,
+        "href": "/"
+      },
+      {
+        "id": "examples-dropdown",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Demos",
+        "tagName": "a",
+        "isVisible": true,
+        "isEnabled": true,
+        "href": "/#examples"
+      },
+      {
+        "id": "link-4",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Examples",
+        "tagName": "a",
+        "isVisible": false,
+        "isEnabled": true,
+        "href": "/#examples"
+      },
+      {
+        "id": "link-5",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Apps",
+        "tagName": "a",
+        "isVisible": false,
+        "isEnabled": true,
+        "href": "/#apps"
+      },
+      {
+        "id": "link-6",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "APIs",
+        "tagName": "a",
+        "isVisible": false,
+        "isEnabled": true,
+        "href": "/#api"
+      },
+      {
+        "id": "link-7",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Assertions",
+        "tagName": "a",
+        "isVisible": false,
+        "isEnabled": true,
+        "href": "/#assertions"
+      },
+      {
+        "id": "link-8",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Reports",
+        "tagName": "a",
+        "isVisible": false,
+        "isEnabled": true,
+        "href": "/#reports"
+      },
+      {
+        "id": "link-9",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Tools",
+        "tagName": "a",
+        "isVisible": true,
+        "isEnabled": true,
+        "href": "/#tools"
+      },
+      {
+        "id": "link-10",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Tips",
+        "tagName": "a",
+        "isVisible": true,
+        "isEnabled": true,
+        "href": "/tips"
+      },
+      {
+        "id": "link-11",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Test Cases",
+        "tagName": "a",
+        "isVisible": true,
+        "isEnabled": true,
+        "href": "/test-cases"
+      },
+      {
+        "id": "link-12",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "API Testing",
+        "tagName": "a",
+        "isVisible": true,
+        "isEnabled": true,
+        "href": "/notes/api/api-docs/"
+      },
+      {
+        "id": "link-13",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "About",
+        "tagName": "a",
+        "isVisible": true,
+        "isEnabled": true,
+        "href": "/about"
+      },
+      {
+        "id": "link-14",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Free ISTQB Mock Exams",
+        "tagName": "a",
+        "isVisible": true,
+        "isEnabled": true,
+        "href": "https://istqb.expandtesting.com/"
+      },
+      {
+        "id": "link-15",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Buy us a coffee",
+        "tagName": "a",
+        "isVisible": true,
+        "isEnabled": true,
+        "href": "https://www.buymeacoffee.com/expandtesting"
+      },
+      {
+        "id": "link-16",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Home",
+        "tagName": "a",
+        "isVisible": true,
+        "isEnabled": true,
+        "href": "/"
+      },
+      {
+        "id": "link-17",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "here",
+        "tagName": "a",
+        "isVisible": true,
+        "isEnabled": true,
+        "href": "/register"
+      },
+      {
+        "id": "link-18",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "page",
+        "tagName": "a",
+        "isVisible": true,
+        "isEnabled": true,
+        "href": "/login"
+      },
+      {
+        "id": "link-19",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "login",
+        "tagName": "a",
+        "isVisible": true,
+        "isEnabled": true,
+        "href": "/login"
+      },
+      {
+        "id": "link-20",
+        "type": "link",
+        "role": "link",
+        "accessibleName": "Expand Testing",
+        "tagName": "a",
+        "isVisible": true,
+        "isEnabled": true,
+        "href": "https://expandtesting.com/"
+      }
+    ],
+    "forms": [
+      {
+        "id": "login",
+        "action": "/authenticate",
+        "method": "POST",
+        "controlsCount": 3,
+        "hasSubmitButton": true
+      }
+    ],
+    "stats": {
+      "totalHeadings": 9,
+      "totalButtons": 3,
+      "totalLinks": 20,
+      "totalInputs": 2,
+      "totalForms": 1,
+      "totalInteractive": 25
+    }
+  }
+}

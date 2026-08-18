@@ -126,7 +126,7 @@ export const LiveApplicationSnapshotViewer: React.FC<LiveApplicationSnapshotView
                   <span className="font-semibold uppercase tracking-wider text-slate-700">
                     Discovered DOM Interactive Controls ({snapshot.interactiveControls.length})
                   </span>
-                  <span className="text-slate-400 text-[11px]">Used by Gemini to formulate exact test steps</span>
+                  <span className="text-slate-400 text-[11px]">Used by OpenAI to formulate exact test steps</span>
                 </div>
 
                 <div className="max-h-60 overflow-y-auto border border-slate-200 rounded-lg divide-y divide-slate-100 bg-white">

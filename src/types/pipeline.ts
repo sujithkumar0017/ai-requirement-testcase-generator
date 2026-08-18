@@ -12,12 +12,6 @@ export interface StructuredRequirement {
 }
 
 export interface QaConfig {
-  sauceUsername: string;
-  sauceAccessKey: string;
-  jiraProjectUrl: string;
-  jiraApiToken: string;
-  jiraEmail: string;
-  reportEmail: string;
   targetAppUrl: string;
 }
 
@@ -55,42 +49,6 @@ export interface TestCase {
   coverageStatus?: "COVERED" | "NOT_COVERED" | "PARTIALLY_COVERED" | "NOT_UI_VERIFIABLE";
   reviewStatus: ReviewStatus;
   status?: "PASSED" | "FAILED" | "PENDING";
-}
-
-export interface PlaywrightScriptFile {
-  id: string;
-  number: number;
-  filename: string;
-  badge: string; // e.g. "Playwright Configuration", "Login Module Test Suite", "Page Object Model"
-  code: string;
-  language: string;
-}
-
-export interface ExecutionResult {
-  total: number;
-  passed: number;
-  failed: number;
-  durationMs: number;
-  environment: string;
-  logs: string[];
-  testStatuses: Array<{
-    testId: string;
-    title: string;
-    status: "PASSED" | "FAILED";
-    durationMs: number;
-    error?: string;
-  }>;
-}
-
-export interface JiraDefect {
-  key: string;
-  summary: string;
-  description: string;
-  issueType: string;
-  priority: string;
-  affectedRequirement: string;
-  status: string;
-  createdTime: string;
 }
 
 export interface ActivityLogItem {
